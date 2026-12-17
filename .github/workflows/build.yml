@@ -12,16 +12,25 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3.1.0
+      - name: Install Android SDK
+        run: |
+          set -e
+          SDK="$HOME/android-sdk"
+          mkdir -p "$SDK/cmdline-tools"
+          cd "$SDK/cmdline-tools"
+          curl -sSLo cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q cmdline-tools.zip
+          mv cmdline-tools latest
+          echo "ANDROID_HOME=$SDK" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$SDK" >> $GITHUB_ENV
+          echo "$SDK/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          echo "$SDK/platform-tools" >> $GITHUB_PATH
 
-      - name: Accept licenses
+      - name: Accept licenses and install packages
         run: |
           set +e
           (yes || true) | sdkmanager --licenses > /dev/null 2>&1
-          true
-
-      - name: Install SDK and NDK
-        run: |
+          set -e
           sdkmanager --install \
             "platform-tools" \
             "platforms;android-34" \
