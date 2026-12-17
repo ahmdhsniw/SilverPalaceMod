@@ -12,12 +12,21 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v3.1.0
+
+      - name: Accept licenses
+        run: |
+          set +e
+          (yes || true) | sdkmanager --licenses > /dev/null 2>&1
+          true
 
       - name: Install SDK and NDK
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "ndk;26.3.11579264"
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "ndk;26.3.11579264"
 
       - uses: gradle/actions/setup-gradle@v3
         with:
